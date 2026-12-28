@@ -1,0 +1,18 @@
+# secrets
+*.jks
+*.keystore
+*.p12
+keystore.properties
+.env*
+config.dat
+# built files
+*.apk
+*.idsig
+*.exe
+out/
+android/assets/index.html
+# private notes
+PRODUCT.md
+*-PROMPT.md
+media-raw/
+.claude/

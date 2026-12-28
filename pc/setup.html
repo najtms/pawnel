@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pawnel setup</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0E0F11;color:#F2F3F5;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px;display:grid;gap:20px}
+h1{font-size:32px;margin:0}h2{font-size:20px;margin:0 0 10px}p{margin:0 0 10px;color:#C9CDD3}
+section{background:#17191C;border-radius:20px;padding:24px}
+.code{font-size:46px;font-weight:600;letter-spacing:.08em;margin:4px 0 8px}
+.ok{color:#8FD3B0}.bad{color:#FF8A75}.dim{color:#A3A8B0;font-size:14px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:8px 16px;margin:0}dt{color:#A3A8B0}dd{margin:0}
+label{display:block;margin:12px 0 4px}label.c{display:flex;gap:10px;align-items:center}
+input[type=text],input[type=password]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #3A4046;background:#0E0F11;color:inherit;font:inherit}
+input[type=checkbox]{width:20px;height:20px;accent-color:#8FD3B0}
+button{margin-top:14px;padding:11px 20px;border:0;border-radius:12px;background:#8FD3B0;color:#07160E;font:600 16px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button.q{background:#2C3136;color:#F2F3F5}ol{margin:0 0 10px;padding-left:22px;color:#C9CDD3}li{margin:6px 0}
+code{background:#24282C;padding:2px 7px;border-radius:6px;user-select:all}a{color:#8FD3B0}
+pre{white-space:pre-wrap;word-break:break-word;font-size:13px;color:#C9CDD3;margin:10px 0 0}
+</style>
+<main><h1>Pawnel</h1>
+<section><h2>1. Tablet</h2><p id="tab"></p><p>Open Pawnel on the tablet, choose this PC and type this code:</p>
+<div class="code" id="code">…</div><p class="dim">PC address: <span id="ips"></span><br>If the tablet can't find this PC, allow Pawnel in Windows Firewall for private networks.</p>
+<button class="q" id="forget" hidden>Forget this tablet</button></section>
+<section><h2>2. Discord</h2><p id="dst"></p>
+<ol><li>Open <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">Discord's developer page</a> and click <b>New Application</b>. Any name works.</li>
+<li>Open <b>OAuth2</b>. Under <b>Redirects</b>, add <code>http://127.0.0.1</code> and save.</li>
+<li>Copy the <b>Client ID</b> and <b>Client Secret</b> here. Then click <b>Authorize</b> in Discord.</li></ol>
+<label for="id">Client ID</label><input type="text" id="id" inputmode="numeric" autocomplete="off">
+<label for="sec">Client Secret</label><input type="password" id="sec" autocomplete="off">
+<p class="dim" style="margin-top:8px">Saved only on this PC, encrypted for your Windows user. Don't send the secret to anyone.</p>
+<button id="save">Connect Discord</button> <span id="err" class="bad" role="alert"></span>
+<label class="c" style="margin-top:18px"><input type="checkbox" id="keys"> Use keyboard shortcuts when Discord isn't connected</label>
+<p class="dim">Mute and deafen only, and the tablet can't show the real state. The open program also gets the keys.</p>
+<p class="dim">Screen sharing is experimental. A Discord update may break it.</p></section>
+<section><h2>3. Batteries and Spotify</h2><dl><dt>Headset</dt><dd id="hs"></dd><dt>Mouse</dt><dd id="ms"></dd><dt>Spotify</dt><dd id="sp"></dd></dl>
+<button class="q" id="bat">Read batteries again</button></section>
+<section><h2>4. Start</h2><label class="c"><input type="checkbox" id="auto"> Start Pawnel with Windows</label>
+<p class="dim" style="margin-top:8px">First move Pawnel.exe to a folder where it can stay.</p>
+<details><summary>Technical log</summary><pre id="log"></pre></details></section>
+<section><h2>5. About</h2><p>Pawnel is free software under GPL-3.0, without any warranty.</p>
+<button class="q" id="licb" aria-expanded="false" aria-controls="lic">Licenses</button><pre id="lic" hidden></pre></section></main>
+<script>
+const $=i=>document.getElementById(i),K=new URLSearchParams(location.search).get('k');let first=true
+const post=async b=>{const r=await fetch('/api/set',{method:'POST',headers:{'X-Key':K},body:JSON.stringify(b)});if(!r.ok)throw Error(await r.text());load()}
+const bat=(e,b)=>{e.textContent=b.known?(b.on?b.pct+'%'+(b.charging?', charging':''):'Switched off'):'Not read';e.className=b.known?'ok':'bad';const s=document.createElement('span');s.className='dim';s.textContent='  '+b.note;e.append(s)}
+async function load(){try{const r=await fetch('/api/status',{headers:{'X-Key':K}});if(!r.ok)throw 0;const d=await r.json(),s=d.state
+$('code').textContent=d.code.slice(0,4)+' '+d.code.slice(4);$('ips').textContent=d.ips.join(', ')||'not connected to a network'
+$('tab').textContent=d.tablet?d.tablet+(d.online?' is connected':' is paired, but not connected now'):'No tablet yet';$('tab').className=d.online?'ok':'';$('forget').hidden=!d.tablet
+$('dst').textContent=s.discord.ready?'Connected'+(s.discord.canShare?', with screen share':'. Screen share is not available'):s.discord.note;$('dst').className=s.discord.ready?'ok':''
+bat($('hs'),s.headset);bat($('ms'),s.mouse);$('sp').textContent=s.spotify.open?(s.spotify.playing?s.spotify.artist+' – '+s.spotify.title:'Paused'):'Closed'
+$('auto').checked=d.autostart;$('keys').checked=d.useKeys;$('log').textContent=d.log.join('\n')
+if(first){first=false;$('id').value=d.discordId;if(d.hasSecret)$('sec').placeholder='Saved'}}
+catch(e){$('tab').textContent='Pawnel is not running. Start it, then open this page from its icon next to the clock.';$('tab').className='bad'}}
+$('save').onclick=async()=>{$('err').textContent='';try{await post({Do:'discord',ID:$('id').value,Secret:$('sec').value});$('sec').value='';$('sec').placeholder='Saved'}catch(e){$('err').textContent=e.message}}
+$('auto').onchange=e=>post({Do:'autostart',On:e.target.checked}).catch(x=>alert(x.message));$('keys').onchange=e=>post({Do:'keys',On:e.target.checked}).catch(x=>alert(x.message))
+$('bat').onclick=()=>post({Do:'battery'});$('forget').onclick=()=>post({Do:'forget'})
+$('licb').onclick=async()=>{const l=$('lic');if(!l.textContent)l.textContent=await fetch('/licenses',{headers:{'X-Key':K}}).then(r=>r.ok?r.text():Promise.reject()).catch(()=>'');if(!l.textContent)return;$('licb').setAttribute('aria-expanded',!(l.hidden=!l.hidden))}
+load();setInterval(load,2000)
+</script></html>
