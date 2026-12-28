@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pawnel: a quiet companion screen for your Windows PC</title>
+<meta name="description" content="Pawnel turns an Android tablet into a quiet companion screen for your Windows PC, with time, weather, prayer times, Discord and Spotify. Free and open source.">
+<meta name="theme-color" content="#1B212A">
+<link rel="canonical" href="https://najtms.github.io/pawnel/">
+<link rel="icon" type="image/svg+xml" href="images/pawnel-logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://najtms.github.io/pawnel/">
+<meta property="og:title" content="Pawnel">
+<meta property="og:description" content="A quiet companion screen for your Windows PC, on an Android tablet.">
+<meta property="og:image" content="https://najtms.github.io/pawnel/images/pawnel-banner.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Pawnel logo, a white cat face, with the words: A calm tablet panel for your PC">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="intro">
+    <img class="logo" src="images/pawnel-logo.svg" width="88" height="88" alt="">
+    <h1>Pawnel</h1>
+    <p class="lead">Pawnel turns an Android tablet into a quiet companion screen for your Windows PC.</p>
+    <p class="actions">
+      <a class="btn main" href="https://github.com/najtms/pawnel/releases/latest">Download</a>
+      <a class="btn" href="https://github.com/najtms/pawnel">View on GitHub</a>
+    </p>
+  </div>
+  <div class="show">
+    <div class="tablet">
+      <video id="video" src="images/pawnel-demo.mp4" poster="images/1-main.png" width="1340" height="800" muted loop playsinline controls preload="none" aria-label="Pawnel in use on a tablet: the clock with rain behind it, two pixel cats and the Mute button"></video>
+    </div>
+    <button class="btn small" id="play" type="button" hidden>Play video</button>
+  </div>
+</header>
+
+<section class="walk" aria-labelledby="how">
+  <div class="cats" id="cats" aria-hidden="true"><i class="cat brown"></i><i class="cat sandy"></i></div>
+  <div class="card about">
+    <h2 id="how">A small screen next to your monitor</h2>
+    <div>
+      <p>See the time, weather, prayer times, music and battery levels at a glance. Mute Discord, control Spotify and open apps on the PC with one tap.</p>
+      <p>Pawnel has two parts: an app on the tablet and a small program on the PC. They talk directly over your home network, with an encrypted connection. The tablet's screen sleeps and wakes with the PC.</p>
+      <button class="btn small" id="rest" type="button" hidden>Stop the cats</button>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="features">
+  <h2 id="features">What it does</h2>
+  <div class="grid">
+    <article class="card weather">
+      <div class="crop" style="--x:0;--y:62;--w:740;--h:274"><img src="images/1-main.png" alt="The large clock with the sun and clouds behind it, the date and 13 degrees" loading="lazy"></div>
+      <h3>Time and weather</h3>
+      <p>A large clock, the date, the temperature and the current week. The weather is drawn behind the clock: sun, moon, clouds, fog, rain, snow and lightning.</p>
+      <p>It also shows holidays in Bosnia and Herzegovina and, if you connect it, events from the tablet's calendar.</p>
+    </article>
+    <article class="card prayer">
+      <div class="crop" style="--x:762;--y:104;--w:534;--h:292"><img src="images/1-main.png" alt="The prayer card: next prayer Akšam at 17:55, and three of five prayers ticked" loading="lazy"></div>
+      <h3>Prayer times</h3>
+      <p>The time left until the next prayer, five ticks for the day, a reminder 30 minutes before and an optional sound. Prayer names are in Bosnian.</p>
+      <p>Downloaded prayer times stay on the tablet, also without internet.</p>
+    </article>
+    <article class="card focus">
+      <div class="crop" style="--x:396;--y:62;--w:344;--h:226"><img src="images/6-night.png" alt="Night mode: a warm moon above the Focus button" loading="lazy"></div>
+      <h3>Focus timer and night mode</h3>
+      <p>Work for 25 or 50 minutes, then take a break. At the hours you choose, the colors get warmer and darker.</p>
+    </article>
+    <article class="card media">
+      <div class="crop" style="--x:40;--y:346;--w:668;--h:134"><img src="images/1-main.png" alt="The Spotify controls: song, previous, pause, next and volume" loading="lazy"></div>
+      <div class="two">
+        <div class="crop" style="--x:60;--y:648;--w:340;--h:100"><img src="images/1-main.png" alt="The Mute button: Mic is on" loading="lazy"></div>
+        <div class="crop" style="--x:484;--y:648;--w:340;--h:100"><img src="images/1-main.png" alt="The Deafen button: Sound is on" loading="lazy"></div>
+      </div>
+      <h3>Discord and Spotify</h3>
+      <p>Mute and Deafen show the real state. Share starts screen sharing (experimental). For Spotify you get song and artist, previous, play or pause, next and volume. No Spotify login needed.</p>
+    </article>
+    <article class="card catcard">
+      <div>
+        <h3>Two pixel cats</h3>
+        <p>They visit, play, sleep, and work while the focus timer runs. You can turn them off.</p>
+      </div>
+      <div class="pairs" aria-hidden="true">
+        <span><i class="cat brown work"></i><i class="cat sandy work"></i></span>
+        <span><i class="cat brown sleep"></i><i class="cat sandy sleep"></i></span>
+      </div>
+    </article>
+  </div>
+  <p class="note">Pawnel can also open Discord, Steam, Spotify, Claude or VS Code on the PC, and show the battery of the HyperX Cloud III Wireless headset and the HyperX Pulsefire Haste 2 Wireless mouse.</p>
+</section>
+
+<section aria-labelledby="pictures">
+  <h2 id="pictures">Pictures</h2>
+  <p class="sub">All pictures and videos on this page were made in a browser and show example data.</p>
+  <div class="shots">
+    <figure><img src="images/2-prayer.png" width="1340" height="800" loading="lazy" alt="A green reminder at the bottom of the screen: Time to pray Ikindija"><figcaption>Prayer reminder</figcaption></figure>
+    <figure><img src="images/3-storm-cats.png" width="1340" height="800" loading="lazy" alt="Rain and dark clouds behind the clock, with two pixel cats on the prayer card"><figcaption>Thunderstorm and both cats</figcaption></figure>
+    <figure><img src="images/6-night.png" width="1340" height="800" loading="lazy" alt="The main screen in warm, dark colors, with both cats asleep"><figcaption>Night mode</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="need">
+  <h2 id="need">What you need</h2>
+  <div class="need">
+    <ul>
+      <li>A PC with Windows 10 or later, 64-bit.</li>
+      <li>An Android tablet with Android 8 or later, used in landscape.</li>
+      <li>Both in the same home network.</li>
+      <li>A city from vaktija.ba's list. Prayer times and weather only cover these 118 places: 107 in Bosnia and Herzegovina, and 11 in the Sandžak region of Serbia and Montenegro.</li>
+    </ul>
+    <p class="card tested"><strong>Tested mainly on</strong> one Samsung Galaxy Tab A9 with one Windows 10 PC. Other tablets and PCs may work, but are mostly untested. If something looks wrong on yours, please <a href="https://github.com/najtms/pawnel/issues">open an issue</a> and name your device.</p>
+  </div>
+</section>
+
+<section aria-labelledby="install">
+  <h2 id="install">Install in 3 steps</h2>
+  <ol class="steps">
+    <li class="card">
+      <h3>Download both files</h3>
+      <p>Get the PC program (.exe) and the tablet app (.apk) from the latest release.</p>
+      <p><a class="btn main" href="https://github.com/najtms/pawnel/releases/latest">Download</a></p>
+    </li>
+    <li class="card">
+      <h3>Start it on the PC</h3>
+      <p>Put the program in a folder where it can stay, and start it. The setup page opens and shows an 8-digit code.</p>
+      <p class="warn"><strong>Windows warning:</strong> you may see "Windows protected your PC", because the program is not signed with a paid certificate. If you trust the download, choose <b>More info</b>, then <b>Run anyway</b>. Smart App Control in Windows 11 can block it completely.</p>
+      <p>If Windows Firewall asks, allow Pawnel for <b>private networks</b>. The tablet needs this to reach the PC.</p>
+    </li>
+    <li class="card">
+      <h3>Connect the tablet</h3>
+      <p class="warn"><strong>Android warning:</strong> when you open the .apk file, Android asks you to allow installing apps from your browser or file manager.</p>
+      <p>Open Pawnel, choose your PC and type the code. Then choose your city in the settings.</p>
+      <p>Under <b>Wake up with the PC</b>, tap <b>Allow</b>. Then set the tablet's own screen timeout to 30 seconds.</p>
+    </li>
+  </ol>
+  <p class="note">Discord is optional and needs a free Discord app of your own. The setup page shows the steps. They are also in the <a href="https://github.com/najtms/pawnel#install">full guide on GitHub</a>, with how to check your download.</p>
+</section>
+
+</main>
+
+<footer>
+  <section aria-labelledby="privacy">
+    <h2 id="privacy">Privacy</h2>
+    <p>No account, no ads, no tracking and no Pawnel server. <a href="https://github.com/najtms/pawnel/blob/main/PRIVACY.md">Read the details</a></p>
+  </section>
+  <section aria-labelledby="credits">
+    <h2 id="credits">Credits</h2>
+    <ul>
+      <li>Prayer times come from <a href="https://vaktija.ba">vaktija.ba</a>. If you run this service and want something changed or removed, please open an issue.</li>
+      <li><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pawnel rounds the numbers.</li>
+      <li>Font: <a href="https://github.com/googlefonts/manrope">Manrope</a>, under the <a href="fonts/OFL.txt">SIL Open Font License 1.1</a>.</li>
+      <li>Battery commands were found with the help of <a href="https://github.com/uzumakiprime/hyper2-tray">hyper2-tray</a>, <a href="https://github.com/LennardKittner/HyperHeadset">HyperHeadset</a> and <a href="https://github.com/Medprj/HyperXWM">HyperXWM</a>. No code was copied from them.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="license">
+    <h2 id="license">License</h2>
+    <p>Pawnel is free software under <a href="https://github.com/najtms/pawnel/blob/main/LICENSE">GPL-3.0</a>: you may use, change and share it, but a changed version that you share must come with its source. All notices are in <a href="https://github.com/najtms/pawnel/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>.</p>
+  </section>
+  <section aria-labelledby="disclaimer">
+    <h2 id="disclaimer">Disclaimer</h2>
+    <p>Pawnel is a free hobby project. It is not made, approved or supported by Discord, Spotify, Valve (Steam), Anthropic (Claude), Microsoft (Windows, Visual Studio Code), HP (HyperX), Samsung, Google, Open-Meteo or vaktija.ba. All names and trademarks belong to their owners and are used only to say what Pawnel works with.</p>
+    <p>Pawnel is tested mainly on one tablet and one PC. It comes without any warranty, and you use it at your own risk.</p>
+    <p>Prayer times may be late, missing or wrong if the tablet has no connection. Please check them with your local Islamic community. Do not rely on the weather display for safety.</p>
+    <p>Battery readings use commands found by the community, not by HyperX. Pawnel only asks for the battery level, charging and whether the device is on. It changes no device settings.</p>
+  </section>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
