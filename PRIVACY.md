@@ -9,7 +9,9 @@ Pawnel has no account, no ads, no tracking and no server of its own.
 - **vaktija.ba** gets the number of the city you chose, to send its prayer times. When you open Settings, the tablet also loads the list of cities.
 - **open-meteo.com** gets the coordinates of the city you chose, about every 15 minutes while Pawnel is open. This is the city from the list, not the tablet's own position. Pawnel never asks for your location.
 
-Both services see your internet address, as every website does. Open-Meteo says that it deletes its log files after 90 days ([terms](https://open-meteo.com/en/terms)).
+- **Discord's picture servers** (cdn.discordapp.com and media.discordapp.net), only if you set up Discord: the tablet loads the profile pictures of the people in your voice room or who call you.
+
+These services see your internet address, as every website does. Open-Meteo says that it deletes its log files after 90 days ([terms](https://open-meteo.com/en/terms)).
 
 **From the PC**
 
@@ -21,10 +23,18 @@ The PC program contacts no other server. Links that you tap open in your browser
 
 This stays in your home network. The connection is encrypted, and only a paired tablet can use it.
 
-- *PC to tablet:* the PC's name, the Discord state (muted, deafened, sharing), the song, artist and volume in Spotify, and the battery levels.
+- *PC to tablet:* the PC's name, the Discord state (muted, deafened, sharing), the name of your voice room with the names and picture addresses of the people in it and who is speaking, the song, artist and volume in Spotify, and the battery levels.
 - *Tablet to PC:* the tablet's model name when you pair, and the buttons you tap.
 
 Two short messages are not encrypted. A device in the same network that searches for Pawnel gets the PC's name. When the PC starts, it sends the network a signed message with the time, so the tablet can wake up.
+
+## Experimental mode
+
+All of this is off until you turn it on in the setup page on the PC.
+
+- **Discord calls:** Discord sends Pawnel your notifications. Pawnel uses only calls and drops everything else at once. It also looks for a ringing call in Discord's window. The caller's name and picture address go to your tablet.
+- **Voice commands:** the PC program listens to your default microphone all the time while this is on, also when you are muted in Discord. Speech is recognized on your PC with Vosk. Sound and what you say are never saved, logged or sent anywhere. The setup page shows the last command, and that is only kept in memory.
+- **NVIDIA clips:** Pawnel asks the NVIDIA App on your PC to save a clip. NVIDIA saves the video in its own folder. Pawnel looks only at the names of the files there, to see if a new one was made. The tablet gets only the state: on, off or saved.
 
 ## What is saved
 

@@ -18,7 +18,7 @@ It has two parts: an app on the tablet and a small program next to the clock on 
 
 - **Clock and weather:** a large clock, the date, the temperature and the current week. The weather is drawn behind the clock: sun, moon, clouds, fog, rain, snow and lightning.
 - **Prayer times:** the time left until the next prayer, five ticks for the day, a reminder 30 minutes before and an optional sound. Prayer names are in Bosnian.
-- **Discord:** Mute and Deafen show the real state. Share starts screen sharing (experimental).
+- **Discord:** Mute and Deafen show the real state. In a voice room you see its name and who is in it, and the picture of whoever speaks grows. Tap it for the list and to leave. Share starts screen sharing (experimental).
 - **Spotify:** song and artist, previous, play or pause, next and volume. No Spotify login needed.
 - **Apps:** open Discord, Steam, Spotify, Claude or VS Code on the PC. You choose which buttons to show.
 - **Batteries:** for the HyperX Cloud III Wireless headset and the HyperX Pulsefire Haste 2 Wireless mouse.
@@ -26,6 +26,7 @@ It has two parts: an app on the tablet and a small program next to the clock on 
 - **Days and reminders:** holidays in Bosnia and Herzegovina and, if you connect it, events from the tablet's calendar.
 - **Night mode:** warmer, darker colors at the hours you choose.
 - **Two pixel cats:** they visit, play, sleep, and work while the focus timer runs. You can turn them off.
+- **Experimental mode:** NVIDIA clips, Discord calls and voice commands. Off until you turn it on, see [below](#experimental-mode).
 - **Without the PC or internet:** the clock keeps running, and downloaded prayer times stay on the tablet.
 
 | Prayer reminder | Thunderstorm and both cats |
@@ -45,18 +46,18 @@ Devices other than the ones named above are mostly untested.
 
 ## Install
 
-Download both files from the [latest release](https://github.com/najtms/pawnel/releases/latest).
+Download `Pawnel-pc-2.0.exe` and `Pawnel-tablet-2.0.apk` from the [latest release](https://github.com/najtms/pawnel/releases/latest).
 
 ### 1. On the PC
 
-1. Put `Pawnel-pc-1.9.exe` in a folder where it can stay, and start it.
+1. Put `Pawnel-pc-2.0.exe` in a folder where it can stay, and start it.
 2. Windows may show "Windows protected your PC", because the program is not signed with a paid certificate. If you trust the download, choose **More info**, then **Run anyway**. Smart App Control in Windows 11 can block it completely.
 3. If Windows Firewall asks, allow Pawnel for **private networks**. The tablet needs this to reach the PC.
 4. The setup page opens in your browser and shows an 8-digit code. You can open it again from the cat icon next to the clock.
 
 ### 2. On the tablet
 
-1. Open `Pawnel-tablet-1.9.apk`. Android asks you to allow installing apps from your browser or file manager.
+1. Open `Pawnel-tablet-2.0.apk`. Android asks you to allow installing apps from your browser or file manager.
 2. Open Pawnel, choose your PC and type the code. If the PC isn't listed, type the address from the setup page.
 3. Choose your city in the settings, for prayer times and weather.
 4. Under **Wake up with the PC**, tap **Allow**. Then set the tablet's own screen timeout to 30 seconds.
@@ -79,13 +80,27 @@ Never send your Client Secret to anyone.
 
 </details>
 
+### Update from 1.9
+
+Update both parts. Close Pawnel from its icon next to the clock and start the new program; the pairing and Discord stay. If you use **Start Pawnel with Windows**, turn it off and on again. Install the new app over the old one. If the tablet can't find the PC afterwards, check that Windows Firewall allows the new file.
+
 ### Check your download
 
 In PowerShell, run this in the download folder and compare the result with `SHA256SUMS.txt` from the release:
 
 ```powershell
-Get-FileHash Pawnel-pc-1.9.exe, Pawnel-tablet-1.9.apk
+Get-FileHash Pawnel-*
 ```
+
+## Experimental mode
+
+Turn it on in the setup page on the PC, under **4. Experimental**. These features were tested with only one PC and one tablet, and an update of Discord or the NVIDIA App can break them.
+
+- **NVIDIA clips:** a Clip button on the tablet saves the last minutes with Instant Replay. It is green when Instant Replay is on and red when it is off; then a tap turns it on. It needs the NVIDIA App (checked with version 11.0.9.603).
+- **Discord calls:** when someone calls, the tablet shows who it is, with Answer and Decline. This has not been tested with a real call yet. The buttons are found by their English names.
+- **Voice commands:** say "Jarvis" and *clip this*, *mute me*, *unmute me*, *deafen me*, *undeafen me*, *share screen* or *stop sharing*. In English only.
+
+Voice commands need one more download: unpack `Pawnel-voice-2.0.zip` from the [latest release](https://github.com/najtms/pawnel/releases/latest) and put the folder `voice` next to the Pawnel program. Speech is recognized on your PC, without the internet, and is never saved. The microphone is in use all the time while this is on.
 
 ## Limits
 
@@ -97,8 +112,9 @@ Get-FileHash Pawnel-pc-1.9.exe, Pawnel-tablet-1.9.apk
 ## Privacy
 
 - No account, no ads, no tracking and no Pawnel server.
-- The tablet contacts vaktija.ba and Open-Meteo. The PC contacts Discord, only if you set it up.
+- The tablet contacts vaktija.ba and Open-Meteo. If you set up Discord, the PC contacts Discord, and the tablet loads profile pictures from it.
 - Calendar events never leave the tablet.
+- Voice commands are off until you turn them on. Sound never leaves the PC and is never saved.
 
 More in [PRIVACY.md](PRIVACY.md).
 
@@ -138,6 +154,7 @@ An app you build yourself is signed with another key. It can't update the downlo
 
 - Prayer times come from [vaktija.ba](https://vaktija.ba). If you run this service and want something changed or removed, please open an issue.
 - [Weather data by Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Pawnel rounds the numbers.
+- Voice commands: [Vosk](https://alphacephei.com/vosk) by Alpha Cephei, under the Apache License 2.0.
 - Font: [Manrope](https://github.com/googlefonts/manrope), under the SIL Open Font License 1.1.
 - Battery commands were found with the help of [hyper2-tray](https://github.com/uzumakiprime/hyper2-tray), [HyperHeadset](https://github.com/LennardKittner/HyperHeadset) and [HyperXWM](https://github.com/Medprj/HyperXWM). No code was copied from them.
 
@@ -145,7 +162,7 @@ All notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Pawnel is f
 
 ## Disclaimer
 
-Pawnel is a free hobby project. It is not made, approved or supported by Discord, Spotify, Valve (Steam), Anthropic (Claude), Microsoft (Windows, Visual Studio Code), HP (HyperX), Samsung, Google, Open-Meteo or vaktija.ba. All names and trademarks belong to their owners and are used only to say what Pawnel works with.
+Pawnel is a free hobby project. It is not made, approved or supported by Discord, Spotify, Valve (Steam), Anthropic (Claude), Microsoft (Windows, Visual Studio Code), NVIDIA, HP (HyperX), Samsung, Google, Open-Meteo or vaktija.ba. All names and trademarks belong to their owners and are used only to say what Pawnel works with.
 
 Pawnel is tested mainly on one tablet and one PC. It comes without any warranty, and you use it at your own risk.
 

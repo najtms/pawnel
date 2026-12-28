@@ -45,7 +45,7 @@ func serveSetup() (func() string, error) {
 		}
 		json.NewEncoder(w).Encode(map[string]any{
 			"state": getState(), "code": pairCode(), "ips": localIPs(), "tablet": name, "online": len(connected()) > 0,
-			"discordId": c.ClientID, "hasSecret": c.Secret != "", "useKeys": c.UseKeys, "autostart": autostart(), "log": getLog(),
+			"discordId": c.ClientID, "hasSecret": c.Secret != "", "useKeys": c.UseKeys, "experimental": c.Experimental, "calls": c.Calls, "voice": c.Voice, "listening": getListening(), "autostart": autostart(), "log": getLog(),
 		})
 	})
 	mux.HandleFunc("POST /api/set", func(w http.ResponseWriter, r *http.Request) {
@@ -79,6 +79,22 @@ func serveSetup() (func() string, error) {
 		case "keys":
 			err = editConfig(func(c *Config) { c.UseKeys = q.On })
 			update(func(s *State) { s.Discord.Keys = q.On && !s.Discord.Ready })
+		case "calls":
+			// Turning it on needs a new permission from Discord.
+			err = editConfig(func(c *Config) {
+				if c.Calls = q.On; q.On {
+					c.Refresh, c.NoNotes = "", false
+				}
+			})
+			discordRestart()
+		case "experimental":
+			had := getConfig().Calls
+			err = editConfig(func(c *Config) { c.Experimental = q.On })
+			if getConfig().Calls != had {
+				discordRestart()
+			}
+		case "voice":
+			err = editConfig(func(c *Config) { c.Voice = q.On })
 		case "autostart":
 			err = setAutostart(q.On)
 		case "forget":

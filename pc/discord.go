@@ -35,6 +35,8 @@ type rpc struct {
 	wait map[string]chan rpcMsg
 	dead chan struct{}
 	n    int
+	me   string        // the user's own id
+	look chan struct{} // see lookAgain
 }
 
 func (r *rpc) write(op uint32, v any) error {
@@ -99,7 +101,7 @@ func (r *rpc) loop(ready chan<- error) {
 			continue
 		}
 		if m.Cmd == "DISPATCH" {
-			dispatch(m)
+			r.dispatch(m)
 			continue
 		}
 		r.mu.Lock()
@@ -147,7 +149,7 @@ func (r *rpc) call(cmd, evt string, args any, d time.Duration) (json.RawMessage,
 	}
 }
 
-func dispatch(m rpcMsg) {
+func (r *rpc) dispatch(m rpcMsg) {
 	switch m.Evt {
 	case "VOICE_SETTINGS_UPDATE":
 		setVoice(m.Data)
@@ -156,6 +158,12 @@ func dispatch(m rpcMsg) {
 		if json.Unmarshal(m.Data, &d) == nil {
 			update(func(s *State) { s.Discord.Sharing = d.Active })
 		}
+	case "VOICE_CHANNEL_SELECT", "VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE":
+		r.lookAgain()
+	case "SPEAKING_START", "SPEAKING_STOP":
+		setSpeaking(m.Data, m.Evt == "SPEAKING_START")
+	case "NOTIFICATION_CREATE":
+		notification(m.Data)
 	}
 }
 
@@ -236,7 +244,7 @@ func discordLoop() {
 }
 
 func discordSession(p io.ReadWriteCloser, c Config) error {
-	r := &rpc{p: p, wait: map[string]chan rpcMsg{}, dead: make(chan struct{})}
+	r := &rpc{p: p, wait: map[string]chan rpcMsg{}, dead: make(chan struct{}), look: make(chan struct{}, 1)}
 	ready := make(chan error, 1)
 	go r.loop(ready)
 	if err := r.write(0, map[string]any{"v": 1, "client_id": c.ClientID}); err != nil {
@@ -263,17 +271,33 @@ func discordSession(p io.ReadWriteCloser, c Config) error {
 		tok = t
 	}
 	if tok == "" {
-		base := []string{"rpc", "rpc.voice.read", "rpc.voice.write"}
-		scopes := append([]string{"rpc.screenshare.read", "rpc.screenshare.write"}, base...)
-		if c.NoShare {
-			scopes = base
-		}
 		discordNote("Click Authorize in Discord on the PC")
-		d, err := r.call("AUTHORIZE", "", map[string]any{"client_id": c.ClientID, "scopes": scopes}, 3*time.Minute)
-		if err != nil && !c.NoShare && strings.Contains(strings.ToLower(err.Error()), "scope") {
-			logf("Discord refused screen share access: %v", err)
-			editConfig(func(x *Config) { x.NoShare = true })
-			d, err = r.call("AUTHORIZE", "", map[string]any{"client_id": c.ClientID, "scopes": base}, 3*time.Minute)
+		// Discord can refuse screen share or notifications. Then ask again without them.
+		type extra struct{ share, notes bool }
+		share, notes, tried := !c.NoShare, c.Calls && !c.NoNotes, map[extra]bool{}
+		var d json.RawMessage
+		var err error
+		for _, x := range []extra{{share, notes}, {share, false}, {false, notes}, {false, false}} {
+			if tried[x] {
+				continue
+			}
+			tried[x] = true
+			scopes := []string{"rpc", "rpc.voice.read", "rpc.voice.write"}
+			if x.share {
+				scopes = append(scopes, "rpc.screenshare.read", "rpc.screenshare.write")
+			}
+			if x.notes {
+				scopes = append(scopes, "rpc.notifications.read")
+			}
+			d, err = r.call("AUTHORIZE", "", map[string]any{"client_id": c.ClientID, "scopes": scopes}, 3*time.Minute)
+			if err == nil {
+				editConfig(func(c *Config) { c.NoShare, c.NoNotes = !x.share, c.Calls && !x.notes })
+				break
+			}
+			if !strings.Contains(strings.ToLower(err.Error()), "scope") {
+				break
+			}
+			logf("Discord refused access (share %v, notifications %v): %v", x.share, x.notes, err)
 		}
 		if err != nil {
 			return fmt.Errorf("%w: %v", errStop, err)
@@ -285,9 +309,13 @@ func discordSession(p io.ReadWriteCloser, c Config) error {
 			return fmt.Errorf("%w: %v", errStop, err)
 		}
 	}
-	if _, err := r.call("AUTHENTICATE", "", map[string]any{"access_token": tok}, 15*time.Second); err != nil {
+	who, err := r.call("AUTHENTICATE", "", map[string]any{"access_token": tok}, 15*time.Second)
+	if err != nil {
 		return err
 	}
+	var auth struct{ User discordUser }
+	json.Unmarshal(who, &auth)
+	r.me = auth.User.ID
 	if _, err := r.call("SUBSCRIBE", "VOICE_SETTINGS_UPDATE", struct{}{}, 15*time.Second); err != nil {
 		return err
 	}
@@ -308,6 +336,19 @@ func discordSession(p io.ReadWriteCloser, c Config) error {
 	update(func(s *State) { s.Discord = DiscordState{Ready: true, CanShare: share} })
 	setVoice(d)
 	logf("Discord connected, screen share: %v", share)
+	if _, err := r.call("SUBSCRIBE", "VOICE_CHANNEL_SELECT", struct{}{}, 15*time.Second); err != nil {
+		logf("Discord room is not available: %v", err)
+	}
+	r.lookAgain()
+	go voiceLoop(r)
+	if c = getConfig(); c.Calls {
+		if !c.NoNotes {
+			if _, err := r.call("SUBSCRIBE", "NOTIFICATION_CREATE", struct{}{}, 15*time.Second); err != nil {
+				logf("Discord notifications are not available: %v", err)
+			}
+		}
+		go watchCalls(r)
+	}
 	<-r.dead
 	curMu.Lock()
 	cur = nil
@@ -374,6 +415,10 @@ func discordCommand(a string) {
 	case "deaf":
 		d, err = r.call("SET_VOICE_SETTINGS", "", map[string]any{"deaf": !s.Deaf}, 8*time.Second)
 		setVoice(d)
+	case "leave":
+		_, err = r.call("SELECT_VOICE_CHANNEL", "", map[string]any{"channel_id": nil, "force": true}, 8*time.Second)
+	case "answer", "decline":
+		callCommand(r, a)
 	case "share":
 		if s.CanShare {
 			// Without a program chosen, Discord opens its own share window.

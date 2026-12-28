@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -16,14 +17,18 @@ type Tablet struct {
 }
 
 type Config struct {
-	CertPEM  string   `json:"cert"`
-	KeyPEM   string   `json:"key"`
-	Tablets  []Tablet `json:"tablets"`
-	ClientID string   `json:"discordId"`
-	Secret   string   `json:"discordSecret"`
-	Refresh  string   `json:"discordRefresh"`
-	NoShare  bool     `json:"discordNoShare"`
-	UseKeys  bool     `json:"useKeys"`
+	CertPEM      string   `json:"cert"`
+	KeyPEM       string   `json:"key"`
+	Tablets      []Tablet `json:"tablets"`
+	ClientID     string   `json:"discordId"`
+	Secret       string   `json:"discordSecret"`
+	Refresh      string   `json:"discordRefresh"`
+	NoShare      bool     `json:"discordNoShare"`
+	UseKeys      bool     `json:"useKeys"`
+	Experimental bool     `json:"experimental"`   // calls, voice commands and clips
+	Calls        bool     `json:"discordCalls"`   // show calls on the tablet
+	Voice        bool     `json:"voice"`          // listen for "Jarvis"
+	NoNotes      bool     `json:"discordNoNotes"` // Discord refused access to notifications
 }
 
 var (
@@ -53,9 +58,17 @@ func loadConfig() {
 		logf("config could not be decrypted, starting fresh: %v", err)
 		return
 	}
-	if err = json.Unmarshal(b, &cfg); err != nil {
+	if cfg, err = readConfig(b); err != nil {
 		logf("config is damaged, starting fresh: %v", err)
 	}
+}
+
+func readConfig(b []byte) (c Config, err error) {
+	err = json.Unmarshal(b, &c)
+	if !bytes.Contains(b, []byte(`"experimental":`)) { // saved before 2.0
+		c.Experimental = c.Calls || c.Voice
+	}
+	return c, err
 }
 
 // editConfig changes the config and saves it.
@@ -80,11 +93,13 @@ func editConfig(f func(*Config)) error {
 	return err
 }
 
+// getConfig leaves out what experimental mode does not allow now. The choices stay saved.
 func getConfig() Config {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
 	c := cfg
 	c.Tablets = append([]Tablet(nil), cfg.Tablets...)
+	c.Calls, c.Voice = c.Calls && c.Experimental, c.Voice && c.Experimental
 	return c
 }
 

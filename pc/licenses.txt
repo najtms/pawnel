@@ -7,6 +7,16 @@ Included in the programs
 - Manrope font, in the tablet app. SIL Open Font License 1.1. Pawnel includes only the Latin letters. Full text below. https://github.com/googlefonts/manrope
 - Go runtime and standard library, in the PC program. BSD 3-Clause License. Full text below. https://go.dev
 
+In the separate voice download
+
+The "voice" folder is only needed for voice commands. It holds unchanged files of these projects. Their licenses are in its LICENSES.txt.
+
+- Vosk speech recognition 0.3.41 and the model vosk-model-small-en-us-0.15, by Alpha Cephei. Apache License 2.0. https://alphacephei.com/vosk
+- Kaldi and OpenFst, inside Vosk. Apache License 2.0. https://github.com/kaldi-asr/kaldi and https://www.openfst.org
+- OpenBLAS, inside Vosk. BSD 3-Clause License. https://github.com/OpenMathLib/OpenBLAS
+- GCC runtime libraries (libgcc_s_seh-1.dll, libstdc++-6.dll). GPL-3.0 with the GCC Runtime Library Exception. https://gcc.gnu.org
+- winpthreads from mingw-w64 (libwinpthread-1.dll). MIT and BSD licenses. https://www.mingw-w64.org
+
 Data from the internet
 
 - Weather data by Open-Meteo.com, used under CC BY 4.0. Pawnel rounds the numbers. https://open-meteo.com and https://creativecommons.org/licenses/by/4.0/

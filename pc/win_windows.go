@@ -6,8 +6,10 @@ import (
 	"io"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -344,6 +346,178 @@ func (ui *com) first(e *com, prop uintptr, v variant) (x *com) {
 	return x
 }
 
+// ---- Discord's window for a ringing call --------------------------------
+
+// shortcut: English Discord only, like pickScreen. The names are not checked with a real call yet.
+var (
+	callYes = []string{"Accept", "Accept Call", "Answer", "Join Call"}
+	callNo  = []string{"Decline", "Decline Call"}
+)
+
+// button finds the first button with one of these names inside e.
+func (ui *com) button(e *com, names []string) (x *com) {
+	kind := variant{kind: 3, val: 50000}
+	var isButton *com
+	if !ui.call(23, 30003, uintptr(unsafe.Pointer(&kind)), uintptr(unsafe.Pointer(&isButton))) || isButton == nil {
+		return nil
+	}
+	defer isButton.free()
+	for _, n := range names {
+		s, _, _ := oleaut32.NewProc("SysAllocString").Call(uintptr(unsafe.Pointer(w(n))))
+		v := variant{kind: 8, val: int64(s)}
+		var isNamed, both *com
+		if ui.call(23, 30005, uintptr(unsafe.Pointer(&v)), uintptr(unsafe.Pointer(&isNamed))) && isNamed != nil {
+			if ui.call(25, uintptr(unsafe.Pointer(isNamed)), uintptr(unsafe.Pointer(isButton)), uintptr(unsafe.Pointer(&both))) && both != nil {
+				e.call(5, 4, uintptr(unsafe.Pointer(both)), uintptr(unsafe.Pointer(&x)))
+				both.free()
+			}
+			isNamed.free()
+		}
+		oleaut32.NewProc("SysFreeString").Call(s)
+		if x != nil {
+			return x
+		}
+	}
+	return nil
+}
+
+// texts returns the first 12 pieces of text inside e.
+func (ui *com) texts(e *com) (out []string) {
+	kind := variant{kind: 3, val: 50020}
+	var c, list *com
+	if !ui.call(23, 30003, uintptr(unsafe.Pointer(&kind)), uintptr(unsafe.Pointer(&c))) || c == nil {
+		return nil
+	}
+	defer c.free()
+	if !e.call(6, 4, uintptr(unsafe.Pointer(c)), uintptr(unsafe.Pointer(&list))) || list == nil {
+		return nil
+	}
+	defer list.free()
+	var n int32
+	list.call(3, uintptr(unsafe.Pointer(&n)))
+	for i := int32(0); i < min(n, 12); i++ {
+		var x *com
+		if !list.call(4, uintptr(i), uintptr(unsafe.Pointer(&x))) || x == nil {
+			continue
+		}
+		var s *uint16
+		if x.call(23, uintptr(unsafe.Pointer(&s))) && s != nil {
+			size, _, _ := oleaut32.NewProc("SysStringLen").Call(uintptr(unsafe.Pointer(s)))
+			out = append(out, strings.TrimSpace(syscall.UTF16ToString(unsafe.Slice(s, size))))
+			oleaut32.NewProc("SysFreeString").Call(uintptr(unsafe.Pointer(s)))
+		}
+		x.free()
+	}
+	return out
+}
+
+// findCall looks for a Decline button that has an answer button and the words "Incoming Call" around it.
+// All three are needed: a bot's message can have the same buttons.
+func findCall(ui *com, h uintptr) (name string, yes, no *com) {
+	var win, walk *com
+	if !ui.call(6, h, uintptr(unsafe.Pointer(&win))) || win == nil {
+		return
+	}
+	defer win.free()
+	if no = ui.button(win, callNo); no == nil {
+		return
+	}
+	if !ui.call(14, uintptr(unsafe.Pointer(&walk))) || walk == nil {
+		no.free()
+		return "", nil, nil
+	}
+	defer walk.free()
+	for e, i := no, 0; i < 6; i++ {
+		var up *com
+		walk.call(3, uintptr(unsafe.Pointer(e)), uintptr(unsafe.Pointer(&up)))
+		if e != no {
+			e.free()
+		}
+		if e = up; e == nil {
+			break
+		}
+		ringing := false
+		name = ""
+		for _, t := range ui.texts(e) {
+			if strings.Contains(strings.ToLower(t), "incoming") {
+				ringing = true
+			} else if name == "" && t != "" && !slices.Contains(callYes, t) && !slices.Contains(callNo, t) {
+				name = t
+			}
+		}
+		if ringing {
+			yes = ui.button(e, callYes)
+		}
+		if yes != nil && (name != "" || i == 5) {
+			e.free()
+			return name, yes, no
+		}
+		if yes != nil {
+			yes.free()
+			yes = nil
+		}
+		if i == 5 {
+			e.free()
+		}
+	}
+	no.free()
+	return "", nil, nil
+}
+
+// callFinder needs a locked thread.
+func callFinder() (find func() (string, bool), stop func()) {
+	ui := newUI()
+	if ui == nil {
+		return func() (string, bool) { return "", false }, func() {}
+	}
+	return func() (string, bool) {
+		for _, h := range discordWindows() {
+			if name, yes, no := findCall(ui, h); no != nil {
+				yes.free()
+				no.free()
+				return name, true
+			}
+		}
+		return "", false
+	}, func() { ui.free() }
+}
+
+// pressCall presses Discord's own button and says if it could.
+func pressCall(answer bool) bool {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ui := newUI()
+	if ui == nil {
+		return false
+	}
+	defer ui.free()
+	for _, h := range discordWindows() {
+		if pressIn(ui, h, answer) {
+			return true
+		}
+	}
+	return false
+}
+
+func pressIn(ui *com, h uintptr, answer bool) (ok bool) {
+	_, yes, no := findCall(ui, h)
+	if no == nil {
+		return false
+	}
+	defer yes.free()
+	defer no.free()
+	b := no
+	if answer {
+		b = yes
+	}
+	var p *com
+	if b.call(14, 10000, uintptr(unsafe.Pointer(&iidInvoke)), uintptr(unsafe.Pointer(&p))) && p != nil {
+		ok = p.call(3)
+		p.free()
+	}
+	return ok
+}
+
 // named finds an element by its name and returns the wanted way to control it.
 func (ui *com) named(e *com, name string, pattern uintptr, iid *guid) (p *com) {
 	s, _, _ := oleaut32.NewProc("SysAllocString").Call(uintptr(unsafe.Pointer(w(name))))
@@ -584,6 +758,69 @@ func findVolume(ui, sliders *com, h uintptr) *com {
 		r.free()
 	}
 	return nil
+}
+
+// ---- NVIDIA App ----------------------------------------------------------
+
+type program struct {
+	io.Reader
+	io.WriteCloser
+	c *exec.Cmd
+}
+
+func (p program) Close() error {
+	p.WriteCloser.Close()
+	p.c.Process.Kill()
+	return p.c.Wait()
+}
+
+func startNvidia() (io.ReadWriteCloser, error) {
+	exe := filepath.Join(os.Getenv("ProgramFiles"), `NVIDIA Corporation\NVIDIA App\McpServer\NvAppMcpServer.exe`)
+	if _, err := os.Stat(exe); err != nil {
+		return nil, err
+	}
+	c := exec.Command(exe)
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // no console window
+	in, err := c.StdinPipe()
+	if err != nil {
+		return nil, err
+	}
+	out, err := c.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	if err = c.Start(); err != nil {
+		return nil, err
+	}
+	return program{out, in, c}, nil
+}
+
+// nvidiaValue reads one of ShadowPlay's settings into b and returns its size, 0 if there is none.
+func nvidiaValue(name string, b unsafe.Pointer, size int) uint32 {
+	n := uint32(size)
+	r, _, _ := advapi32.NewProc("RegGetValueW").Call(uintptr(syscall.HKEY_CURRENT_USER), uintptr(unsafe.Pointer(w(`Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS`))),
+		uintptr(unsafe.Pointer(w(name))), 0xFFFF, 0, uintptr(b), uintptr(unsafe.Pointer(&n)))
+	if r != 0 {
+		return 0
+	}
+	return n
+}
+
+// clipFolder is where the NVIDIA App saves its videos.
+func clipFolder() string {
+	b := make([]uint16, 1024)
+	if nvidiaValue("DefaultPathW", unsafe.Pointer(&b[0]), len(b)*2) == 0 {
+		logf("NVIDIA's video folder is not known")
+		return ""
+	}
+	return syscall.UTF16ToString(b)
+}
+
+// replayState is Instant Replay's own on/off value. The name is NVIDIA's; it changes at once.
+func replayState() (on, known bool) {
+	var v uint32
+	n := nvidiaValue("{1B1D3DAA-601D-49E5-8508-81736CA28C6D}", unsafe.Pointer(&v), 4)
+	return v != 0, n == 4
 }
 
 // ---- start with Windows -------------------------------------------------

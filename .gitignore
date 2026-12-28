@@ -16,3 +16,7 @@ PRODUCT.md
 *-PROMPT.md
 media-raw/
 .claude/
+# the speech engine is a download of its own
+/voice/
+/voice-test/
+*.zip

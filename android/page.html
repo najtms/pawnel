@@ -8,8 +8,21 @@ button,input,select{font:inherit;color:inherit;border:0;background:none;margin:0
 :root{--out:cubic-bezier(.16,1,.3,1)}:focus-visible{outline:3px solid #8FD3B0;outline-offset:3px}
 #s{position:absolute;left:0;top:0;width:1117px;transform-origin:0 0;padding:20px 28px 26px;display:flex;flex-direction:column;gap:18px}
 .top{display:flex;justify-content:space-between;align-items:center;height:36px;font-size:20px;color:#A3A8B0}
-.top>button{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:-10px -14px}
-.bats{display:flex;gap:28px;color:#F2F3F5}.bat{display:flex;gap:10px;align-items:center}.bat.no{color:#8E949C}
+.top>button{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:-10px 14px -10px -14px;min-width:0}#stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bats{flex:none;display:flex;gap:28px;color:#F2F3F5}.bat{display:flex;gap:10px;align-items:center}.bat.no{color:#8E949C}
+/* The voice room: beside the batteries. The people overlap; the picture of who speaks grows out of the stack. */
+#room{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:-10px -12px;white-space:nowrap}#rn{max-width:130px;overflow:hidden;text-overflow:ellipsis}#rp{display:flex;align-items:center;height:36px;padding-left:9px;color:#A3A8B0}#rp>span:not(.pal){margin-left:8px}
+.pal{flex:none;display:flex;align-items:center;margin-left:-9px;padding:2px;border-radius:24px;background:#0E0F11;transition:margin .4s var(--out),background-color .3s,box-shadow .3s}.pal .face{transition:width .4s var(--out),height .4s var(--out)}.pal .face.talk{box-shadow:none;width:44px;height:44px;font-size:22px}
+.pal.on{position:relative;margin:0 6px 0 -3px;padding:1px;box-shadow:0 0 0 3px #8FD3B0}.pal.on+.pal{margin-left:0}
+/* While the list is open, a tap anywhere only closes it. Leave and a ringing call still work. */
+.peek #s>*{pointer-events:none}.peek #wx,.peek #call{pointer-events:auto}
+.face,#cf{position:relative}.face img,#cf img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}.face.off img{filter:brightness(.5)}.face{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2A2F34;color:#F2F3F5;font-size:16px;font-style:normal;transition:box-shadow .2s}.face.off{color:#8E949C}.face.talk{box-shadow:0 0 0 3px #0E0F11,0 0 0 6px #8FD3B0}
+#who{position:absolute;inset:0;padding:16px 22px;border-radius:26px;background:#17191C}#who .sh{gap:12px;margin:0 0 6px;font-size:26px}#wn{flex:1;min-width:0}#wn>*{display:block}#wn small{font-size:17px;line-height:1.2;color:#A3A8B0}#who .btn{flex:none;min-height:48px;font-size:18px}#who .leave,#cd{background:#FF8A75;color:#1C0A06}
+#wl div{display:flex;align-items:center;gap:14px;height:46px;font-size:20px;white-space:pre}#wl .cut{flex:1}#wl span:last-child{font-size:18px;color:#A3A8B0}#wl .g{color:#8FD3B0!important}#wl .face.talk{box-shadow:0 0 0 3px #17191C,0 0 0 6px #8FD3B0}#wl .more{height:26px;font-size:18px;color:#A3A8B0}
+/* A ringing call covers the three Discord buttons. */
+#call{position:absolute;left:28px;right:28px;bottom:26px;height:118px;border-radius:26px;background:#2A2F34;display:flex;align-items:center;gap:16px;padding:0 21px;box-shadow:0 0 0 14px #0E0F11}#ct{flex:1;min-width:0;padding-left:8px}#ct>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cn{font-size:34px;line-height:1.2}#cs{font-size:21px;color:#C9CDD3}
+#cf{flex:none;width:78px;height:78px;border-radius:50%;background:#3A4046;display:grid;place-items:center;font-size:36px}#cf:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #8FD3B0;animation:ring 1.6s var(--out) infinite}@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(1.28)}}
+#call button{display:flex;align-items:center;justify-content:center;gap:14px;min-width:190px;height:76px;padding:0 26px;border-radius:20px;font-size:23px}#ca{background:#8FD3B0;color:#07160E}#call button:disabled{opacity:.5}#cd svg{transform:rotate(135deg)}#cd.hide{background:#3A4046;color:#F2F3F5}#cd.hide svg{display:none}
 .mid{flex:1;min-height:0;display:flex;gap:32px}.left{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 #clock{font-size:172px;line-height:.98;font-weight:500;letter-spacing:-.05em;margin-left:-7px;white-space:nowrap}#clock span{display:inline-block;position:relative}#clock i{position:absolute;left:0;top:0;font-style:normal}
 .now{position:relative}#date{font-size:28px;font-weight:500;color:#C9CDD3}#temp{font-size:24px;min-height:31px;color:#A3A8B0}
@@ -36,6 +49,10 @@ button,input,select{font:inherit;color:inherit;border:0;background:none;margin:0
 #next{font-size:34px;line-height:1.2}#count{font-size:28px;line-height:1.4}
 #list{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 -10px -8px}#list button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:142px;padding:0;border-radius:18px;font-size:22px}#list b{font-size:34px;line-height:1.2}#list svg{margin-top:6px;width:38px;height:38px}
 #apps{flex:99 1 0;min-height:92px;max-height:150px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}#apps button{display:grid;justify-items:center;align-content:center;gap:9px;min-width:0;padding:0;border-radius:20px;background:#17191C;font-size:17px}#apps svg{width:42px;height:42px}#apps .na{color:#8E949C}
+/* Clip: green and alive while Instant Replay runs, red when it is off. The label says it too. */
+#apps{position:relative}#apps #a-clip{position:relative}#a-clip svg{width:46px;height:46px;margin:-2px 0}#apps.six button{font-size:15px}#a-clip .ck{opacity:0}#apps #a-clip.live{background:radial-gradient(circle at 50% 38%,#24513F,#16271F 75%);color:#8FD3B0;box-shadow:inset 0 0 0 2px #8FD3B0}#a-clip.live:after{content:"";position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:#8FD3B0;animation:live 2.4s ease-in-out infinite}@keyframes live{50%{opacity:.25}}
+#apps #a-clip.dead{background:#38201C;color:#FF8A75;box-shadow:inset 0 0 0 2px #FF8A75}#apps #a-clip.done{background:#8FD3B0;color:#07160E}#a-clip.done .cp{opacity:0}#a-clip.done .ck{opacity:1}#a-clip.work svg{opacity:.45}
+#tip{position:absolute;left:0;right:0;bottom:calc(100% + 8px);padding:12px 18px;border-radius:18px;background:#2A2F34;color:#FF8A75;font-size:19px;text-align:center}
 #list button.cur{background:#2A2F34}#list circle{fill:#8FD3B000;stroke:#7F868E;transition:fill .25s,stroke .25s}#list path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .15s,opacity .15s}
 #list [aria-pressed=true] circle{fill:#8FD3B0;stroke:#8FD3B0}#list [aria-pressed=true] path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .4s .08s var(--out),opacity .05s .08s}
 .big{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:118px}.big button{display:flex;align-items:center;gap:20px;padding:0 28px;border-radius:26px;background:#17191C;text-align:left}
@@ -53,33 +70,36 @@ label.sw{display:flex;align-items:center;gap:16px;min-height:48px}label.sw span{
 label.sw input:after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:14px;background:#F2F3F5;transition:transform .35s var(--out),background-color .25s}label.sw input:checked{background:#8FD3B0}label.sw input:checked:after{transform:translateX(28px);background:#07160E}
 .err{color:#FF8A75!important}#dark{position:fixed;inset:0;background:#000}#warm{position:fixed;inset:0;z-index:9;pointer-events:none;mix-blend-mode:multiply}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.two label,label.nm{color:#A3A8B0}.two select,.nm input{margin-top:6px;color:#F2F3F5}.lv{transition:width .6s var(--out),fill .3s}
-@media (prefers-reduced-motion:reduce){*,:after{transition-duration:.01s!important;transition-delay:0s!important}button:active{transform:none;opacity:.7}}
+@media (prefers-reduced-motion:reduce){#a-clip.live:after{animation:none}#cf:after{animation:none}*,:after{transition-duration:.01s!important;transition-delay:0s!important}button:active{transform:none;opacity:.7}}
 </style></head><body>
 <div id="s">
 <div class="top"><button id="gear" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg><span id="stat"></span></button>
-<div class="bats"><div class="bat" id="hs" role="img"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/></svg><span></span><svg class="cell" width="38" height="18" viewBox="0 0 34 16"><rect x="1" y="1" width="28" height="14" rx="4" fill="none" stroke="#A3A8B0" stroke-width="1.500"/><rect class="lv" x="3.500" y="3.500" width="0" height="9" rx="2" fill="#F2F3F5"/><rect x="31" y="5" width="2.500" height="6" rx="1" fill="#A3A8B0"/></svg></div>
+<div class="bats"><button id="room" hidden><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span id="rn"></span><span id="rp"></span></button><div class="bat" id="hs" role="img"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/></svg><span></span><svg class="cell" width="38" height="18" viewBox="0 0 34 16"><rect x="1" y="1" width="28" height="14" rx="4" fill="none" stroke="#A3A8B0" stroke-width="1.500"/><rect class="lv" x="3.500" y="3.500" width="0" height="9" rx="2" fill="#F2F3F5"/><rect x="31" y="5" width="2.500" height="6" rx="1" fill="#A3A8B0"/></svg></div>
 <div class="bat" id="ms" role="img"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 7v3"/></svg><span></span><svg class="cell" width="38" height="18" viewBox="0 0 34 16"><rect x="1" y="1" width="28" height="14" rx="4" fill="none" stroke="#A3A8B0" stroke-width="1.500"/><rect class="lv" x="3.500" y="3.500" width="0" height="9" rx="2" fill="#F2F3F5"/><rect x="31" y="5" width="2.500" height="6" rx="1" fill="#A3A8B0"/></svg></div></div></div>
 <div class="mid"><div class="left"><div class="now"><div id="clock"></div><div id="date"></div><div class="tl"><div id="temp"></div><a id="om" href="https://open-meteo.com/" hidden>Open-Meteo</a><button id="day" hidden><span></span><span class="cut"></span><span></span></button></div>
 <div id="foc" role="group" aria-label="Focus timer"><button id="fa" hidden></button><button id="fb" hidden></button><button id="fm"><svg id="fring" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" stroke="#3A4046"/><circle id="farc" cx="14" cy="14" r="11" stroke="#8FD3B0" stroke-linecap="round" pathLength="100" transform="rotate(-90 14 14)"/></svg><span><small id="fl"></small><span id="ft"></span></span></button></div></div>
 <div class="sp gone" id="sp"><div><b id="song"></b><i id="art"></i></div><button data-c="prev" aria-label="Previous song"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L8.500 12zM5 5h2.400v14H5z"/></svg></button><button data-c="play" id="play"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path id="pi" d=""/></svg></button><button data-c="next" aria-label="Next song"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10.500-7zM16.600 5H19v14h-2.400z"/></svg></button><label id="vl" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><input type="range" id="vol" min="0" max="100" aria-label="Spotify volume"></label></div>
 <div class="week" id="week"></div></div>
 <div class="side"><div class="pr"><div class="ph"><div><span class="g" id="in"></span><span id="next"></span></div><div><span class="d">Prayed</span><span id="count"></span></div></div><div id="list"></div></div>
-<div id="apps"><button data-c="app:discord" id="a-discord" aria-label="Open Discord"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 4h11A3.500 3.500 0 0 1 21 7.500v6a3.500 3.500 0 0 1-3.500 3.500H12l-4.500 3.700V17h-1A3.500 3.500 0 0 1 3 13.500v-6A3.500 3.500 0 0 1 6.500 4z"/><path d="M7.500 8.800h9M7.500 12.300h5.500"/></svg><span>Discord</span></button>
+<div id="apps"><button id="a-clip"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="cr" d="M4 12a8 8 0 1 0 2.600-5.900M4 4.500v3.800h3.800"/><path class="cp" fill="currentColor" stroke="none" d="M10 8.700v6.600l5.400-3.300z"/><path class="ck" d="M8.300 12.300l2.700 2.700 5-5.700"/></svg><span>Clip</span></button><div id="tip" role="status" hidden></div><button data-c="app:discord" id="a-discord" aria-label="Open Discord"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 4h11A3.500 3.500 0 0 1 21 7.500v6a3.500 3.500 0 0 1-3.500 3.500H12l-4.500 3.700V17h-1A3.500 3.500 0 0 1 3 13.500v-6A3.500 3.500 0 0 1 6.500 4z"/><path d="M7.500 8.800h9M7.500 12.300h5.500"/></svg><span>Discord</span></button>
 <button data-c="app:steam" id="a-steam" aria-label="Open Steam"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 6.500h9a4.500 4.500 0 0 1 4.400 3.600l1 5.200a2.600 2.600 0 0 1-4.600 2.100L15.500 15h-7l-1.800 2.400a2.600 2.600 0 0 1-4.600-2.100l1-5.200a4.500 4.500 0 0 1 4.400-3.600z"/><path d="M8.300 9.200v3.200M6.700 10.800h3.200"/><path d="M14.400 11.900h.01M16.900 9.700h.01" stroke-width="2.300"/></svg><span>Steam</span></button>
 <button data-c="app:spotify" id="a-spotify" aria-label="Open Spotify"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.500V6.200l11-2.200v11.300M9 9.700l11-2.200"/><circle cx="6.300" cy="17.500" r="2.700"/><circle cx="17.300" cy="15.300" r="2.700"/></svg><span>Spotify</span></button>
 <button data-c="app:claude" id="a-claude" aria-label="Open Claude"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.500c.9 4.700 2.300 6.100 7 7-4.700.9-6.100 2.300-7 7-.9-4.700-2.300-6.100-7-7 4.700-.9 6.100-2.300 7-7z"/><path d="M18.500 3v4M16.500 5h4M18.500 16.500v4M16.500 18.500h4"/></svg><span>Claude</span></button>
-<button data-c="app:vscode" id="a-vscode" aria-label="Open VS Code"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 7L2.500 12l5 5M16.500 7l5 5-5 5M13.700 4.800l-3.400 14.400"/></svg><span>VS Code</span></button></div><div id="days" role="dialog" aria-labelledby="dh" hidden><div class="sh"><span id="dh"></span><button class="btn" id="dx">Close</button></div><div id="dl"></div></div></div></div>
+<button data-c="app:vscode" id="a-vscode" aria-label="Open VS Code"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.500 7L2.500 12l5 5M16.500 7l5 5-5 5M13.700 4.800l-3.400 14.400"/></svg><span>VS Code</span></button></div><div id="days" role="dialog" aria-labelledby="dh" hidden><div class="sh"><span id="dh"></span><button class="btn" id="dx">Close</button></div><div id="dl"></div></div><div id="who" role="dialog" aria-labelledby="wn" hidden><div class="sh"><span id="wn"><span class="cut"></span><small class="cut"></small></span><button class="btn leave" id="wx" data-c="leave">Leave</button><button class="btn" id="wc">Close</button></div><div id="wl"></div></div></div></div>
 <div class="big"><button data-c="mute" id="mute"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="x" pathLength="1" d="M4 3l16 18"/></svg><span><b></b><span></span></span></button>
 <button data-c="deaf" id="deaf"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/><path class="x" pathLength="1" d="M4 3l16 18"/></svg><span><b></b><span></span></span></button>
 <button data-c="share" id="share"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2.500"/><path d="M8.500 21h7M12 13.500V8M9.500 10L12 7.500l2.500 2.500"/></svg><span><b></b><span></span></span></button></div>
 <div id="bub" role="status" hidden>Time for a break</div>
 <div id="ban" role="alert" hidden><div><b id="bt"></b><span id="bs"></span></div><button id="bp">I prayed</button><button id="bx">Close</button></div>
+<div id="call" role="alert" hidden><div id="cf" aria-hidden="true"><span></span><img alt="" hidden></div><div id="ct"><b id="cn"></b><span id="cs"></span></div>
+<button id="cd" data-c="decline"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.200 15.200 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1 11.400 11.400 0 0 0 .57 3.600 1 1 0 0 1-.25 1z"/></svg><span></span></button><button id="ca" data-c="answer"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.200 15.200 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1 11.400 11.400 0 0 0 .57 3.600 1 1 0 0 1-.25 1z"/></svg><span>Answer</span></button></div>
 </div>
 <div id="set" hidden><div class="sh"><h1>Settings</h1><button class="btn" id="done">Done</button></div><div class="cols"><div class="col"><div class="card"><h2>PC</h2><p id="pst"></p>
 <div id="paired" class="more2" hidden><label class="nm">Name on the tablet<input type="text" id="pcname" maxlength="20" autocomplete="off"></label><button class="btn" id="forget">Disconnect this PC</button></div>
 <div id="pairing" style="display:grid;gap:14px"><p>1. Start Pawnel on your PC. 2. Choose the PC here. 3. Type the code from the PC.</p><div id="found"></div><button class="btn" id="search">Search again</button>
 <input type="text" id="ip" aria-label="PC address" placeholder="Or type the PC address" inputmode="decimal" autocomplete="off"><input type="text" id="code" aria-label="Code from the PC" placeholder="8-digit code" inputmode="numeric" maxlength="9" autocomplete="off"><p class="err" id="perr" role="alert"></p><button class="btn p" id="pair">Connect</button></div></div>
-<div class="card"><h2>Apps</h2><p>Choose the apps to show. A tap opens the app on the PC.</p><label class="sw"><span>Discord</span><input type="checkbox" data-p="discord"></label><label class="sw"><span>Steam</span><input type="checkbox" data-p="steam"></label><label class="sw"><span>Spotify</span><input type="checkbox" data-p="spotify"></label><label class="sw"><span>Claude</span><input type="checkbox" data-p="claude"></label><label class="sw"><span>VS Code</span><input type="checkbox" data-p="vscode"></label></div>
+<div class="card"><h2>Apps</h2><p>Choose the apps to show. A tap opens the app on the PC.</p><label class="sw" id="cshow"><span>Clip</span><input type="checkbox" data-p="clip"></label><label class="sw"><span>Discord</span><input type="checkbox" data-p="discord"></label><label class="sw"><span>Steam</span><input type="checkbox" data-p="steam"></label><label class="sw"><span>Spotify</span><input type="checkbox" data-p="spotify"></label><label class="sw"><span>Claude</span><input type="checkbox" data-p="claude"></label><label class="sw"><span>VS Code</span><input type="checkbox" data-p="vscode"></label></div>
+<div class="card" id="ccard"><h2>Clips</h2><p id="cinfo"></p><label class="sw"><span>Instant Replay</span><input type="checkbox" id="cir"></label><p class="d">The Clip button saves the last minutes of your game with the NVIDIA App. How many minutes, and if your microphone is in the clip, is set in the NVIDIA App.</p></div>
 <div class="card"><h2>Days and reminders</h2><label class="sw"><span>Show days and reminders</span><input type="checkbox" id="don"></label><div class="more2" id="dmore"><div class="two" style="grid-template-columns:1fr"><label>Holidays<select id="region"><option value="fbih">Federation of BiH</option><option value="rs">Republika Srpska</option></select></label></div><p id="bmiss"></p><h2 style="font-size:20px">Calendar</h2><p id="cst"></p><button class="btn p" id="ccon" hidden>Connect calendar</button><p class="d">Shows calendar events, not Google Tasks.</p></div></div>
 <div class="card"><h2>Cats</h2><label class="sw"><span>Show the cats</span><input type="checkbox" id="con"></label></div>
 <div class="card" id="bg"><h2>Wake up with the PC</h2><p>Allow Pawnel to work in the background, so the tablet can wake up when the PC starts.</p><button class="btn p" id="allow">Allow</button></div></div>
@@ -156,7 +176,7 @@ if(on)$('farc').setAttribute('stroke-dasharray',(ms/F.len/600).toFixed(1)+' 100'
 e.setAttribute('aria-label',idle?'Focus timer':(l||'Focus')+', '+Math.ceil(ms/6e4)+' minutes left')
 $('foc').className=(wide?'wide':'')+(F.phase==='break'&&!wide?' break':'')
 const o=!wide?[]:idle?['25','50']:F.phase==='break'?['Stop']:[on?'Pause':'Resume','Stop'];[$('fa'),$('fb')].forEach((b,i)=>{b.hidden=!o[i];b.textContent=o[i]||'';b.setAttribute('aria-label',idle?'Focus for '+o[i]+' minutes':(o[i]||'')+' focus timer')})
-show2($('bub'),n<bubT&&F.phase==='break'&&!banner,8)
+show2($('bub'),n<bubT&&F.phase==='break'&&!banner&&$('room').hidden,8)
 if(window.Cats&&Cats.hold&&catF!==F.phase){catF=F.phase;idle?Cats.release():Cats.hold({work:'work',paused:'sleep',break:'sit'}[catF],true)}}
 // ---- days: holidays from these tables, events from the tablet's calendar
 const HOLIDAYS=[['01-01','Nova godina'],['01-02','Nova godina'],['03-01','Dan nezavisnosti','fbih'],['05-01','Praznik rada'],['05-02','Praznik rada'],['05-09','Dan pobjede','rs'],['11-21','Dan Dejtonskog sporazuma','rs'],['11-25','Dan državnosti','fbih']]
@@ -174,7 +194,7 @@ function days(){const x=coming().find(x=>x.i<=(x.o?1:7)),b=$('day');b.hidden=!x;
 function week(){const n=new Date(),mo=plus(n,-((n.getDay()+6)%7));$('week').replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((x,i)=>{const d=plus(mo,i),c=dayItems(d).length,e=document.createElement(c?'button':'div'),b=document.createElement('b');e.textContent=x;b.textContent=d.getDate();e.append(b)
 e.className=(iso(d)===iso(n)?'t':'')+(c?' dot':'');if(c){e.setAttribute('aria-label',long(d)+', '+c+(c===1?' item':' items'));e.onclick=()=>list(d)}return e}));days();if(listT)list(listDay,true)}
 const long=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).replace(/^(\w+) /,'$1, ')
-function list(d,keep){const n=new Date(),l=d?dayItems(d):coming();listDay=d;if(!keep)listT=Date.now()+1e4;$('dh').textContent=d?long(d):'Coming up'
+function list(d,keep){unwho();const n=new Date(),l=d?dayItems(d):coming();listDay=d;if(!keep)listT=Date.now()+1e4;$('dh').textContent=d?long(d):'Coming up'
 const row=(...t)=>{const e=document.createElement('div');t.forEach(([tag,s,c])=>{const x=document.createElement(tag);x.textContent=s;if(c)x.className=c;e.append(x)});return e}
 $('dl').replaceChildren(...l.slice(0,6).map(x=>{const t=d?x.time||(x.o===2?'Continues':'All day'):x.i>1?plus(n,x.i).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):x.i?'Tomorrow':'Today';return row(['i',t],['span',x.name,'cut'],['span',(!d&&x.time?' '+x.time:'')+x.end])}))
 if(l.length>6){const e=row(['span','and '+(l.length-6)+' more']);e.className='more';$('dl').append(e)}
@@ -187,7 +207,7 @@ function fit(){const k=document.documentElement.clientWidth/1117,h=innerHeight/k
 function tick(){const n=new Date(),c=two(n.getHours())+':'+two(n.getMinutes());if(c!==lastMin){lastMin=c;clock(c);weather()
 $('date').textContent=long(n);week();if(open)calendar()
 prayers()}
-if(banner&&Date.now()>banT)ban(null);if(listT&&Date.now()>listT)unlist();night();cats();focus();readDays();dim()}
+if(banner&&Date.now()>banT)ban(null);if(listT&&Date.now()>listT)unlist();if(whoT&&Date.now()>whoT)unwho();night();cats();focus();readDays();dim()}
 // The prayer day starts with Sabah, so Jacija can still be ticked after midnight.
 function prayers(){const n=new Date(),T=times(n);if(!T){const no=!(I.city>=0);$('in').textContent=no?'Prayer times and weather':'No prayer times yet';$('next').textContent=no?'Choose your city in Settings':'Needs internet';$('count').textContent='';$('list').replaceChildren();return}
 const before=n<at(n,T[0]),day=before?plus(n,-1):n,D=before?times(day):T,k=iso(day)
@@ -203,8 +223,51 @@ e.setAttribute('aria-label',name+(on?' battery '+b.pct+' percent'+(b.charging?',
 // While a finger moves the slider, the PC's answers are a little old, so they wait until it rests.
 let volT=0,volSend=0,volRest=0;const volFill=()=>{const v=$('vol').value/100;$('vol').style.setProperty('--v','calc('+v*100+'% + '+(13-26*v)+'px)')}
 const hiddenApps=()=>N.load('hide').split(',').filter(Boolean)
-function apps(){const h=hiddenApps(),l=[...document.querySelectorAll('[data-p]')];l.forEach(e=>{const k=e.dataset.p,b=$('a-'+k);e.checked=!h.includes(k);b.hidden=!e.checked;b.className=I.mode==='on'?'':'na'});$('apps').hidden=h.length===l.length}
+function apps(){const h=hiddenApps(),l=[...document.querySelectorAll('[data-p]')];l.forEach(e=>{const k=e.dataset.p,b=$('a-'+k);e.checked=!h.includes(k);b.hidden=!e.checked;b.className=I.mode==='on'?'':'na'});clip();$('apps').hidden=l.every(e=>$('a-'+e.dataset.p).hidden)}
+// Remembered, so that the row stays the same while the PC is off.
+function clip(){const on=I.mode==='on',c=on&&I.state&&I.state.clip||{},b=$('a-clip');if(on&&I.state)N.save('clipHas',c.has?'1':'0')
+const has=N.load('clipHas')==='1';if(!has)b.hidden=true;$('cshow').hidden=$('ccard').hidden=!has
+b.className=!c.known?'na':c.busy?(c.on?'live work':'dead work'):c.done?'done':c.on?'live':'dead';b.lastChild.textContent=!c.known?'Clip':c.busy?'Wait…':c.done?'Clipped':c.on?'Clip':'Turn on'
+b.setAttribute('aria-label',!c.known?'Clip, not available':c.busy?'Clip, please wait':c.done?'Clip saved':c.on?'Save a clip. Instant Replay is on':'Instant Replay is off. Turn it on')
+if(c.note)$('tip').textContent=c.note;show2($('tip'),!!c.note&&!b.hidden,8)
+$('cinfo').textContent=!on?'PC not connected':c.note||(!c.known?'The NVIDIA App does not answer':c.busy?'One moment…':c.on?'On: ready to clip':'Off: nothing can be clipped');$('cinfo').className=c.note?'err':''
+$('apps').classList.toggle('six',$('apps').querySelectorAll('button:not([hidden])').length>5);$('cir').checked=!!c.on;$('cir').disabled=!c.known||!!c.busy}
 function big(id,cls,a,b){const e=$(id);e.className=cls;text(e.querySelector('b'),a);text(e.querySelector('span span'),b)}
+// ---- Discord: the voice room and a ringing call
+let whoT=0,R=null
+const first=n=>([...n.trim()][0]||'?').toUpperCase()
+// Shows a picture only once it is loaded; until then, and without internet, the first letter stays.
+const pic=(i,u)=>{u=/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\//.test(u)?u:'';if(i._u===u)return;i._u=u;i.hidden=true;i.onload=()=>i.hidden=false;if(u)i.src=u;else i.removeAttribute('src')}
+// The same element is used again, so that a picture does not blink each time somebody speaks.
+const faces=new Map,face=where=>(p,n)=>{const k=[where,n,p.name,p.pic].join('|');let e=faces.get(k);if(!e){e=document.createElement('i');e.setAttribute('aria-hidden','true');e.textContent=first(p.name);const i=document.createElement('img');i.alt='';e.append(i);pic(i,p.pic);faces.set(k,e)}
+e.className='face'+(p.speaking?' talk':p.muted||p.deaf?' off':'');return e}
+// The stack in the top bar. A picture stays big for a moment after the last word, so that it does not flicker between words.
+const SHOWN=9,talked=new Map,pals=new Map;let palT=0
+function stack(r){const n=Date.now(),l=r.people.map((p,i)=>{const k=[i,p.name,p.pic].join('|');if(p.speaking)talked.set(k,n);return{p,i,k,on:n-(talked.get(k)||0)<900}})
+// Everybody who speaks is in view, also in a big room.
+let v=l.slice(0,SHOWN);for(const x of l.slice(SHOWN))if(x.on){const j=v.findLastIndex?v.findLastIndex(y=>!y.on):v.map(y=>y.on).lastIndexOf(false);if(j<0)break;v.splice(j,1);v.push(x)}
+const e=v.map(({p,i,k,on})=>{let e=pals.get(k);if(!e){e=document.createElement('span');e.append(face('bar')(p,i));pals.set(k,e)}
+face('bar')({...p,speaking:on},i);e.className='pal'+(on?' on':'');return e})
+// Moving an element would stop its animation, so the stack is only built again when other people are in it.
+const b=$('rp'),more=r.count-v.length;if(b._n!==more||b.children.length!==e.length+(more>0)||e.some((x,i)=>b.children[i]!==x)){b._n=more;b.replaceChildren(...e,...(more>0?[(x=>{x.textContent='+'+more;return x})(document.createElement('span'))]:[]))}
+clearTimeout(palT);if(l.some(x=>x.on&&!x.p.speaking))palT=setTimeout(()=>{if(R)stack(R)},300)}
+function unwho(){whoT=0;document.body.classList.remove('peek');show2($('who'),false,20)}
+function room(r){R=r;const b=$('room'),l=r?r.people.filter(p=>!p.me):[],n=r?r.count-(l.length<r.people.length?1:0):0
+// The cats stand where the room is shown.
+if(b.hidden!==!r){b.hidden=!r;if(r)move(b,{opacity:0,transform:'translateY(-7px)'},420);if(window.Cats&&Cats.moved)Cats.moved()}
+if(!r){faces.clear();pals.clear();talked.clear();$('rp').replaceChildren();return unwho()}
+$('rn').textContent=r.name;stack(r)
+b.setAttribute('aria-label','In voice: '+r.name+', '+n+(n===1?' other person':' other people')+'. Show all')
+if(whoT)who()}
+function who(){const [a,b]=$('wn').children;a.textContent=R.name;b.textContent=R.server;b.hidden=!R.server
+const span=(t,c)=>{const e=document.createElement('span');e.textContent=t;e.className=c||'';return e},many=R.count>7
+$('wl').replaceChildren(...R.people.slice(0,many?6:7).map((p,n)=>{const e=document.createElement('div');e.append(face('list')(p,n),span(p.name+(p.me?' (you)':''),'cut'),span(p.speaking?'Speaking':p.deaf?'Deafened':p.muted?'Muted':'',p.speaking?'g':''));return e}))
+if(many){const e=document.createElement('div');e.className='more';e.textContent='and '+(R.count-6)+' more';$('wl').append(e)}
+show2($('who'),true,20)}
+function call(c){show2($('call'),!!c,150);if(!c)return
+$('cf').children[0].textContent=first(c.name);pic($('cf').children[1],c.pic)
+$('cn').textContent=c.name||'Someone';$('cs').textContent=c.note||(c.busy?'One moment…':'is calling on Discord')
+$('cd').className=c.decline?'':'hide';$('cd').children[1].textContent=c.decline?'Decline':'Hide';$('cd').disabled=$('ca').disabled=c.busy}
 const pcName=()=>N.load('pcname').trim()||I.pc||'PC'
 function draw(){const on=I.mode==='on',s=on&&I.state||{},d=s.discord||{},p=s.spotify||{}
 text($('stat'),{on:'Connected to '+pcName(),none:'Tap to connect your PC',lost:'Connection lost, trying again',off:'Waiting for your PC',waiting:'Waiting for your PC'}[I.mode]||'Looking for your PC')
@@ -214,14 +277,14 @@ $('vl').hidden=p.vol===undefined;if(p.vol!==undefined&&Date.now()-volT>1400){$('
 if(d.ready){const m=d.mute||d.deaf;big('mute',m?'red':'',m?'Muted':'Mute',m?'Tap to unmute':'Mic is on');big('deaf',d.deaf?'red':'',d.deaf?'Deafened':'Deafen',d.deaf?'Tap to hear again':'Sound is on')
 big('share',d.sharing?'grn':d.canShare?'':'na',d.sharing?'Sharing':'Share',d.sharing?'Tap to stop':d.canShare?'Not sharing':'Not available')}
 else{const w=on?(d.keys?'State not known':d.note||'Discord is closed'):'PC not connected',c=d.keys?'':'na';big('mute',c,'Mute',w);big('deaf',c,'Deafen',w);big('share','na','Share',on&&d.keys?'Needs Discord setup':w)}
-apps();const none=I.mode==='none';$('pst').textContent=none?(I.problem||'Not connected yet'):pcName()+(on?' is connected':' is paired');$('pst').className=I.problem&&none?'err':'';$('paired').hidden=none;$('pairing').style.display=none?'grid':'none'
+room(d.room||null);call(d.call||null);apps();const none=I.mode==='none';$('pst').textContent=none?(I.problem||'Not connected yet'):pcName()+(on?' is connected':' is paired');$('pst').className=I.problem&&none?'err':'';$('paired').hidden=none;$('pairing').style.display=none?'grid':'none'
 document.querySelectorAll('[data-o]').forEach(e=>e.checked=I.set[e.dataset.o]!==false);$('bg').hidden=!!I.free;$('ver').textContent='Pawnel '+(I.version||'')
 if(!$('city').options.length||$('city').options.length===1)cities(null);dim()}
 let dimS='';function dim(){const busy=['work','break'].includes(F.phase),awake=['on','lost'].includes(I.mode)||open||banner||busy,off=['off','waiting'].includes(I.mode)
 const dark=off&&!awake&&Date.now()-touched>25000,stay=busy||!!awake&&!(open&&off&&Date.now()-touched>120000),k=stay+' '+dark;if($('dark').hidden===dark){$('dark').hidden=!dark;if(dark)$('dark').animate([{opacity:0},{opacity:1}],700)}if(k!==dimS){dimS=k;N.screen(stay,dark)}}
 function cities(l){const c=$('city'),o=(v,t)=>{const e=document.createElement('option');e.value=v;e.textContent=t;return e}
 const id=I.city??-1;c.replaceChildren(...(id<0?[o(-1,'Choose your city')]:[]),...(l?l.map((t,i)=>o(i,t)):id<0?[]:[o(id,'Saved city')]));c.value=id}
-function ban(b){banner=b;if(b)unlist();show2($('ban'),!!b,150);if(!b)return;banT=Date.now()+(b.now?10*6e4:6e4);$('bt').textContent=b.now?'Time to pray '+NAMES[b.i]:NAMES[b.i]+' in 30 minutes';$('bs').textContent=NAMES[b.i]+' starts at '+show(b.time);$('bp').hidden=!b.now;dim()}
+function ban(b){banner=b;if(b){unlist();unwho()}show2($('ban'),!!b,150);if(!b)return;banT=Date.now()+(b.now?10*6e4:6e4);$('bt').textContent=b.now?'Time to pray '+NAMES[b.i]:NAMES[b.i]+' in 30 minutes';$('bs').textContent=NAMES[b.i]+' starts at '+show(b.time);$('bp').hidden=!b.now;dim()}
 function settings(o){open=o;show2($('set'),o,40);if(o){touched=Date.now();fit();$('set').scrollTo(0,0);$('pcname').value=N.load('pcname');$('pcname').placeholder=I.pc||'PC';draw();night();calendar();if(daysOn)N.agenda();N.cities();if(I.mode==='none')search()}dim()}
 function search(){$('found').textContent='Searching…';N.search()}
 window.P={on(m){if(m.t==='info'){const was=I.mode;I=m;if(I.mode==='off'&&was!=='off')touched=0;draw();prayers();weather()
@@ -230,7 +293,7 @@ if(I.mode==='on'&&was!=='on'&&was!=='lost')[...document.querySelectorAll('.now,.
 if(m.t==='resume'&&daysOn)N.agenda()
 if(m.t==='agenda'&&daysOn){A=m;week();calendar()}
 if(m.t==='prayer')ban(m);if(m.t==='cities')cities(m.list)
-if(m.t==='back')unlist(),ban(null),settings(false)
+if(m.t==='back')unlist(),unwho(),ban(null),settings(false)
 if(m.t==='found'){if(!m.list.length){$('found').textContent='No PC found. Both must be on the same Wi-Fi.';return}
 if(m.list.length===1&&!$('ip').value)$('ip').value=m.list[0].ip
 $('found').replaceChildren(...m.list.map(x=>{const b=document.createElement('button');b.className='btn pc'+($('ip').value===x.ip?' on':'');b.textContent=x.pc+'  '+x.ip;b.onclick=()=>{$('ip').value=x.ip;[...$('found').children].forEach(e=>e.classList.toggle('on',e===b));$('code').focus()};return b}))}
@@ -238,6 +301,8 @@ if(m.t==='pair'){$('pair').disabled=false;$('pair').textContent='Connect';$('per
 document.addEventListener('pointerdown',()=>{touched=Date.now();dim()},true)
 $('dark').onclick=()=>{};document.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{if(I.mode==='on')N.cmd(e.dataset.c);else if(I.mode==='none')settings(true)})
 $('vol').oninput=()=>{volT=Date.now();volFill();clearTimeout(volRest);volRest=setTimeout(draw,1500);if(!volSend)volSend=setTimeout(()=>{volSend=0;if(I.mode==='on')N.cmd('vol:'+$('vol').value)},100)}
+$('a-clip').onclick=()=>{const c=I.state&&I.state.clip;if(I.mode==='on'&&c&&c.known&&!c.busy)N.cmd(c.on?'clip':'replay:on')}
+$('cir').onchange=e=>{if(I.mode==='on')N.cmd(e.target.checked?'replay:on':'replay:off')}
 $('licb').onclick=()=>$('licb').setAttribute('aria-expanded',!($('lic').hidden=!$('lic').hidden));$('gear').onclick=()=>settings(true);$('done').onclick=()=>settings(false);$('search').onclick=search;$('forget').onclick=()=>{N.save('pcname','');N.forget()};$('test').onclick=()=>N.testSound();$('allow').onclick=()=>N.allowBackground()
 $('bx').onclick=()=>ban(null);$('bp').onclick=()=>{setTick(banner.day,banner.i,'1');ban(null)}
 $('city').onchange=e=>{if(+e.target.value<0)return;N.city(+e.target.value);I.city=+e.target.value};document.querySelectorAll('[data-o]').forEach(e=>e.onchange=()=>{I.set[e.dataset.o]=e.checked;N.option(e.dataset.o,e.checked)})
@@ -255,7 +320,7 @@ part('fon','focusOn',on=>{$('foc').hidden=$('fsl').hidden=!on;if(!on&&F.phase!==
 part('don','daysOn',on=>{$('dmore').hidden=!on;if(!on){unlist();A={status:'',events:[]};agT=0}if(on!==daysOn){daysOn=on;week();readDays();calendar()}})
 part('con','catsOn',cats)
 $('fsound').checked=N.load('focusSound')!=='0';$('fsound').onchange=e=>N.save('focusSound',e.target.checked?'1':'0')
-$('day').onclick=()=>list(null);$('dx').onclick=unlist;$('region').value=region();$('region').onchange=e=>{N.save('region',e.target.value);week()}
+$('day').onclick=()=>list(null);$('dx').onclick=unlist;$('wc').onclick=unwho;$('room').onclick=()=>{unlist();whoT=Date.now()+1e4;document.body.classList.add('peek');who()};document.addEventListener('click',e=>{if(whoT&&!e.target.closest('#room,#wx,#call'))unwho()});$('region').value=region();$('region').onchange=e=>{N.save('region',e.target.value);week()}
 $('ccon').onclick=()=>A.blocked?N.calendarSettings():N.askCalendar()
 $('ntry').onclick=()=>{tryT=Date.now()+5000;night()}
 for(const i of['ip','code','pcname'])$(i).onfocus=()=>setTimeout(()=>$(i).scrollIntoView(),350)

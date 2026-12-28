@@ -17,13 +17,16 @@ type Battery struct {
 }
 
 type DiscordState struct {
-	Ready    bool   `json:"ready"` // true when we see the real state
-	Keys     bool   `json:"keys"`  // hotkey mode, state unknown
-	Mute     bool   `json:"mute"`
-	Deaf     bool   `json:"deaf"`
-	Sharing  bool   `json:"sharing"`
-	CanShare bool   `json:"canShare"`
-	Note     string `json:"note"`
+	Ready    bool      `json:"ready"` // true when we see the real state
+	Keys     bool      `json:"keys"`  // hotkey mode, state unknown
+	Mute     bool      `json:"mute"`
+	Deaf     bool      `json:"deaf"`
+	Sharing  bool      `json:"sharing"`
+	CanShare bool      `json:"canShare"`
+	Note     string    `json:"note"`
+	Room     *Room     `json:"room"` // nil when not in voice
+	Call     *Call     `json:"call"` // nil when nobody calls
+	hush     time.Time // a call was just answered: do not show it again before then
 }
 
 type SpotifyState struct {
@@ -41,6 +44,7 @@ type State struct {
 	Spotify SpotifyState `json:"spotify"`
 	Headset Battery      `json:"headset"`
 	Mouse   Battery      `json:"mouse"`
+	Clip    ClipState    `json:"clip"`
 }
 
 var (

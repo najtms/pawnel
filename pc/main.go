@@ -42,6 +42,8 @@ func main() {
 	go discordLoop()
 	go spotifyLoop()
 	go batteryLoop()
+	go clipLoop()
+	go jarvisLoop()
 	open := func() { openBrowser(url()) }
 	if len(os.Args) < 2 || os.Args[1] != "-quiet" {
 		open()

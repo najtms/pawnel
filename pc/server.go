@@ -332,10 +332,12 @@ func command(a string) {
 		return
 	}
 	switch a {
-	case "mute", "deaf", "share":
+	case "mute", "deaf", "share", "leave", "answer", "decline":
 		discordCommand(a)
 	case "prev", "next", "play":
 		spotifyCommand(a)
+	case "clip", "replay:on", "replay:off":
+		clipCommand(a)
 	}
 }
 
